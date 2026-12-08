@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞視覺教材生成器｜華語教學備課工作站</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: #f3f6f4;
+  color: #263b34;
+}
+header {
+  background: #245b4a;
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+}
+header h1 { margin: 8px 0; }
+header p { margin: 8px 0 0; color: #e0eee7; }
+main {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px #203b3010;
+}
+h2 { color: #245b4a; margin-top: 0; }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 17px 0 7px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd8d0;
+  border-radius: 9px;
+  font-size: 16px;
+  font-family: inherit;
+  background: white;
+}
+textarea { min-height: 110px; resize: vertical; }
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 12px 8px 0 0;
+}
+.primary { background: #26785c; color: white; }
+.secondary { background: #e8f0eb; color: #245b4a; }
+button:hover { opacity: .88; }
+#output {
+  min-height: 300px;
+  background: #f7faf8;
+  line-height: 1.8;
+}
+.hint { color: #718078; font-size: 14px; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #718078;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>CHINESE TEACHING LAB</div>
+  <h1>🎨 生詞示意圖／影片提示詞生成器</h1>
+  <p>讓抽象詞彙變成看得見的學習情境</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>一、教材基本資料</h2>
+
+    <label for="lesson">課程名稱</label>
+    <input id="lesson" value="當代中文課程 第一冊 第十課：台灣的水果很好吃（對話二）">
+
+    <label for="level">學生華語程度</label>
+    <select id="level">
+      <option>初級</option>
+      <option>初中級</option>
+      <option>中級</option>
+      <option>中高級</option>
+      <option>高級</option>
+    </select>
+
+    <label for="students">學生背景</label>
+    <input id="students" placeholder="例如：以英文為母語的成人學習者">
+
+    <label for="words">要製作視覺教材的生詞</label>
+    <textarea id="words" placeholder="每行輸入一個生詞，例如：&#10;芒果&#10;鳳梨&#10;蓮霧&#10;甜"></textarea>
+
+    <label for="meaning">生詞意思或使用情境</label>
+    <textarea id="meaning" placeholder="例如：芒果是一種黃色或橙黃色的熱帶水果，味道香甜。"></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>二、視覺教材設定</h2>
+
+    <label for="type">教材類型</label>
+    <select id="type">
+      <option>單張教學圖片</option>
+      <option>系列生詞圖卡</option>
+      <option>短影片</option>
+      <option>教學情境動畫</option>
+    </select>
+
+    <label for="style">視覺風格</label>
+    <select id="style">
+      <option>可愛手繪插畫</option>
+      <option>寫實生活照片</option>
+      <option>日系清新插畫</option>
+      <option>簡約扁平向量圖</option>
+      <option>3D 立體動畫風格</option>
+      <option>兒童繪本風格</option>
+    </select>
+
+    <label for="background">畫面背景</label>
+    <select id="background">
+      <option>乾淨純色背景</option>
+      <option>台灣日常生活場景</option>
+      <option>市場或水果攤情境</option>
+      <option>教室教學情境</option>
+      <option>依照生詞意思自動安排</option>
+    </select>
+
+    <label for="duration">影片長度（若選影片）</label>
+    <select id="duration">
+      <option>5 秒</option>
+      <option selected>10 秒</option>
+      <option>15 秒</option>
+      <option>30 秒</option>
+    </select>
+
+    <label for="extra">其他視覺需求</label>
+    <textarea id="extra" placeholder="例如：水果外觀清楚、不要出現錯誤文字、每張圖只呈現一個主要概念。"></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>三、產生視覺教材提示詞</h2>
+    <p class="hint">按下按鈕後，系統會依照生詞與設定產生圖片或影片 AI 可使用的提示詞。</p>
+
+    <button class="primary" onclick="generatePrompt()">✨ 產生提示詞</button>
+    <button class="secondary" onclick="clearForm()">清空資料</button>
+
+    <label for="output">生成結果</label>
+    <textarea id="output" placeholder="生成的圖片／影片提示詞會出現在這裡……"></textarea>
+
+    <button class="primary" onclick="copyPrompt()">📋 複製提示詞</button>
+    <span id="message" class="hint" aria-live="polite"></span>
+  </section>
+</main>
+
+<footer>
+  CHINESE TEACHING LAB｜華語教學備課工作站
+</footer>
+
+<script>
+function generatePrompt() {
+  const lesson = document.getElementById("lesson").value.trim();
+  const level = document.getElementById("level").value;
+  const students = document.getElementById("students").value.trim() || "未指定";
+  const words = document.getElementById("words").value.trim();
+  const meaning = document.getElementById("meaning").value.trim() || "請依照生詞的正確詞義安排視覺情境";
+  const type = document.getElementById("type").value;
+  const style = document.getElementById("style").value;
+  const background = document.getElementById("background").value;
+  const duration = document.getElementById("duration").value;
+  const extra = document.getElementById("extra").value.trim() || "畫面清楚、主題明確，適合華語課堂使用";
+
+  if (!words) {
+    alert("請先輸入至少一個生詞！");
+    return;
+  }
+
+  const isVideo = type.includes("影片") || type.includes("動畫");
+  const prompt = `你是一位專業的華語文教師、視覺教材設計師與 AI 影像提示詞撰寫專家。請依照以下資訊，設計華語生詞視覺教材。
+
+【課程資訊】
+課程名稱：${lesson}
+學生程度：${level}
+學生背景：${students}
+教學生詞：
+${words}
+生詞意思或情境：${meaning}
+
+【視覺設定】
+教材類型：${type}
+視覺風格：${style}
+畫面背景：${background}
+影片長度：${duration}
+其他需求：${extra}
+
+【設計原則】
+1. 視覺內容必須正確呈現生詞的實際意思。
+2. 畫面要讓${level}學生容易理解。
+3. 每個生詞都要有清楚且具體的視覺表徵。
+4. 優先呈現生活中真實可見的物品、人物或情境。
+5. 避免不必要的裝飾，讓學習者能專注在詞義上。
+6. 若多個生詞容易混淆，請透過畫面呈現差異。
+7. 不要在圖片中生成錯誤的中文字或拼音；文字建議後製加入。
+
+${isVideo ? `【影片設計要求】
+1. 影片長度約 ${duration}。
+2. 描述主體、場景、鏡頭與動作。
+3. 每個動作應自然、連貫。
+4. 影片前後應有清楚的視覺重點。
+5. 請提供分鏡表，說明每個階段的畫面與動作。` : `【圖片設計要求】
+1. 說明主體的外觀、顏色、形狀及重要特徵。
+2. 說明主體與背景的關係。
+3. 提供構圖、視角、光線與色彩建議。
+4. 若有多個生詞，請分別提供各生詞的獨立提示詞。`}
+
+【輸出格式】
+請先列出每個生詞的教學視覺概念，再提供可直接交給 AI 圖片或影片生成工具使用的完整提示詞。
+請另外提供教師如何運用這份視覺教材進行詞義教學的建議。`;
+
+  document.getElementById("output").value = prompt;
+  document.getElementById("message").textContent = "視覺教材提示詞已產生！";
+}
+
+async function copyPrompt() {
+  const output = document.getElementById("output");
+  if (!output.value.trim()) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent = "已成功複製！";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent = "已複製提示詞！";
+  }
+}
+
+function clearForm() {
+  document.getElementById("words").value = "";
+  document.getElementById("meaning").value = "";
+  document.getElementById("students").value = "";
+  document.getElementById("extra").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("message").textContent = "";
+}
+</script>
+
+</body>
+</html>
