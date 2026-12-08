@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教材比對資料庫</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",Arial,sans-serif;background:#f4f6f8;color:#263445}
+header{background:#344d63;color:white;padding:35px 20px;text-align:center}
+header h1{margin:0 0 10px;font-size:28px}
+header p{margin:0;color:#e1eaf0}
+main{max-width:1000px;margin:28px auto;padding:0 18px}
+.panel{background:white;border-radius:14px;padding:22px;margin-bottom:20px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:19px;margin:0 0 16px;color:#344d63}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:8px;font-size:15px;margin:6px 0 13px}
+textarea{min-height:75px;resize:vertical}
+label{font-size:14px;font-weight:bold}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+.card{border:1px solid #e0e6ec;border-radius:12px;padding:17px;background:#fff}
+.card h3{margin:0 0 9px;color:#344d63}
+.tag{display:inline-block;background:#e9f0f5;color:#3b617d;border-radius:20px;padding:4px 10px;font-size:12px;margin:3px 3px 8px 0}
+.card p{font-size:14px;line-height:1.7;color:#536171}
+button,.linkbtn{border:0;border-radius:8px;padding:10px 15px;background:#496b87;color:white;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block;margin:4px 3px 4px 0}
+button:hover,.linkbtn:hover{background:#304c65}
+.secondary{background:#718393}
+.danger{background:#a75c5c}
+.resource a{color:#416b8d;line-height:2}
+.empty{color:#82909c;text-align:center;padding:25px}
+footer{text-align:center;color:#85919c;padding:25px;font-size:13px}
+@media(max-width:600px){.filters{grid-template-columns:1fr}header h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 華語教材比對資料庫</h1>
+<p>整理教材特色、學習程度與教學資源，讓備課更有效率</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>🔎 教材搜尋</h2>
+<div class="filters">
+<div>
+<label>搜尋教材名稱、出版社或關鍵字</label>
+<input id="search" placeholder="例如：當代中文、生活華語..." oninput="render()">
+</div>
+<div>
+<label>依程度篩選</label>
+<select id="level" onchange="render()">
+<option value="">全部程度</option>
+<option>入門</option>
+<option>初級</option>
+<option>中級</option>
+<option>高級</option>
+<option>待確認</option>
+</select>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📖 教材資料</h2>
+<div id="results" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>➕ 新增教材紀錄</h2>
+<form id="addForm">
+<label>教材名稱</label>
+<input id="name" required placeholder="請輸入教材名稱">
+
+<label>出版社／編著單位</label>
+<input id="publisher" placeholder="請輸入出版社或編著單位">
+
+<label>教材冊次／程度</label>
+<select id="booklevel">
+<option>待確認</option>
+<option>入門</option>
+<option>初級</option>
+<option>中級</option>
+<option>高級</option>
+</select>
+
+<label>適用對象</label>
+<input id="target" placeholder="例如：華語初學者、成人學習者">
+
+<label>教材特色</label>
+<textarea id="features" placeholder="例如：生活情境、課文對話、語法練習..."></textarea>
+
+<label>備註／教學觀察</label>
+<textarea id="notes" placeholder="記錄教材優缺點、適合的教學活動等"></textarea>
+
+<button type="submit">新增教材</button>
+<button type="reset" class="secondary">清空欄位</button>
+</form>
+</section>
+
+<section class="panel resource">
+<h2>🌐 官方參考資源</h2>
+<p>以下資源可協助教師查詢華語能力基準、詞語與語法資料。教材冊次與能力等級不一定能直接對應，請以官方資料及實際教材內容為準。</p>
+<ul>
+<li><a href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">國家教育研究院：華語文語料庫與能力基準整合應用系統</a></li>
+<li><a href="https://www.naer.edu.tw/" target="_blank" rel="noopener">國家教育研究院官方網站</a></li>
+</ul>
+</section>
+</main>
+
+<footer>華語教學備課工作站｜教材比對資料庫</footer>
+
+<script>
+let textbooks = [
+{
+id:1,
+name:"當代中文課程",
+publisher:"聯經出版",
+level:"待確認",
+target:"華語文學習者",
+features:"以生活情境為核心，結合課文、生詞、語法與練習活動。",
+notes:"目前課堂使用教材：第一冊第十課〈台灣的水果很好吃〉（對話二）。實際程度請依教材官方說明確認。"
+}
+];
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
+function render(){
+const keyword=document.getElementById("search").value.trim().toLowerCase();
+const level=document.getElementById("level").value;
+const results=document.getElementById("results");
+
+const filtered=textbooks.filter(item=>{
+const text=[item.name,item.publisher,item.level,item.target,item.features,item.notes].join(" ").toLowerCase();
+return text.includes(keyword)&&(!level||item.level===level);
+});
+
+if(filtered.length===0){
+results.innerHTML='<div class="empty">找不到符合條件的教材，試試其他關鍵字吧！</div>';
+return;
+}
+
+results.innerHTML=filtered.map(item=>`
+<div class="card">
+<h3>${escapeHTML(item.name)}</h3>
+<span class="tag">${escapeHTML(item.level)}</span>
+<span class="tag">${escapeHTML(item.publisher||"未填寫出版社")}</span>
+<p><b>適用對象：</b>${escapeHTML(item.target||"尚未填寫")}</p>
+<p><b>教材特色：</b>${escapeHTML(item.features||"尚未填寫")}</p>
+<p><b>教學備註：</b>${escapeHTML(item.notes||"尚未填寫")}</p>
+<button class="danger" onclick="removeBook(${item.id})">刪除紀錄</button>
+</div>`).join("");
+}
+
+document.getElementById("addForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+textbooks.push({
+id:Date.now(),
+name:document.getElementById("name").value.trim(),
+publisher:document.getElementById("publisher").value.trim(),
+level:document.getElementById("booklevel").value,
+target:document.getElementById("target").value.trim(),
+features:document.getElementById("features").value.trim(),
+notes:document.getElementById("notes").value.trim()
+});
+
+this.reset();
+render();
+alert("教材紀錄新增成功！");
+});
+
+function removeBook(id){
+if(confirm("確定要刪除這筆教材紀錄嗎？")){
+textbooks=textbooks.filter(item=>item.id!==id);
+render();
+}
+}
+
+render();
+</script>
+</body>
+</html>
