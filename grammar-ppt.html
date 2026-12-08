@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>語法點簡報提示詞生成器｜華語教學備課工作站</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: #f3f6f4;
+  color: #263b34;
+}
+header {
+  background: #245b4a;
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+}
+header h1 { margin: 8px 0; }
+header p { margin: 8px 0 0; color: #e0eee7; }
+main {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px #203b3010;
+}
+h2 { color: #245b4a; margin-top: 0; }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 17px 0 7px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd8d0;
+  border-radius: 9px;
+  font-size: 16px;
+  font-family: inherit;
+  background: white;
+}
+textarea { min-height: 125px; resize: vertical; }
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 12px 8px 0 0;
+}
+.primary { background: #26785c; color: white; }
+.secondary { background: #e8f0eb; color: #245b4a; }
+button:hover { opacity: .88; }
+#output {
+  min-height: 280px;
+  background: #f7faf8;
+  line-height: 1.8;
+}
+.hint { color: #718078; font-size: 14px; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #718078;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>CHINESE TEACHING LAB</div>
+  <h1>📝 語法點簡報製作提示詞生成器</h1>
+  <p>從語法理解到實際應用，讓華語教學更有系統</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>一、課程基本資料</h2>
+
+    <label for="lesson">課程名稱</label>
+    <input id="lesson" value="當代中文課程 第一冊 第十課：台灣的水果很好吃（對話二）">
+
+    <label for="level">學生華語程度</label>
+    <select id="level">
+      <option>初級</option>
+      <option>初中級</option>
+      <option>中級</option>
+      <option>中高級</option>
+      <option>高級</option>
+    </select>
+
+    <label for="students">學生背景</label>
+    <input id="students" placeholder="例如：以英文為母語的成人學習者">
+
+    <label for="grammar">要教學的語法點</label>
+    <input id="grammar" placeholder="例如：比字句、一邊……一邊……">
+
+    <label for="structure">語法結構或規則</label>
+    <textarea id="structure" placeholder="請輸入語法結構或教師已知的規則；不確定可以留白。"></textarea>
+
+    <label for="examples">教材例句</label>
+    <textarea id="examples" placeholder="請輸入課本中的例句，方便 AI 依據教材設計教學。"></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>二、簡報設計需求</h2>
+
+    <label for="pages">預計簡報頁數</label>
+    <select id="pages">
+      <option>5 頁</option>
+      <option selected>8 頁</option>
+      <option>10 頁</option>
+      <option>15 頁</option>
+    </select>
+
+    <label for="style">簡報風格</label>
+    <select id="style">
+      <option>清新簡約、圖文並茂</option>
+      <option>活潑可愛、適合初級學生</option>
+      <option>專業教學、條理清楚</option>
+      <option>生活情境、互動式教學</option>
+    </select>
+
+    <label for="activities">希望加入的練習活動</label>
+    <textarea id="activities" placeholder="例如：句型替換、句子排序、兩人問答、情境造句"></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>三、產生語法教學提示詞</h2>
+    <p class="hint">確認資料後，按下按鈕，產生可交給 AI 簡報工具使用的完整提示詞。</p>
+
+    <button class="primary" onclick="generatePrompt()">✨ 產生提示詞</button>
+    <button class="secondary" onclick="clearForm()">清空資料</button>
+
+    <label for="output">生成結果</label>
+    <textarea id="output" placeholder="生成的語法教學提示詞會出現在這裡……"></textarea>
+
+    <button class="primary" onclick="copyPrompt()">📋 複製提示詞</button>
+    <span id="message" class="hint" aria-live="polite"></span>
+  </section>
+</main>
+
+<footer>
+  CHINESE TEACHING LAB｜華語教學備課工作站
+</footer>
+
+<script>
+function generatePrompt() {
+  const lesson = document.getElementById("lesson").value.trim();
+  const level = document.getElementById("level").value;
+  const students = document.getElementById("students").value.trim() || "未指定";
+  const grammar = document.getElementById("grammar").value.trim();
+  const structure = document.getElementById("structure").value.trim() || "請依可靠的語法資料分析，並標示需要教師確認之處";
+  const examples = document.getElementById("examples").value.trim() || "未提供，請勿假裝為教材原句";
+  const pages = document.getElementById("pages").value;
+  const style = document.getElementById("style").value;
+  const activities = document.getElementById("activities").value.trim() || "請依語法點設計適合的練習活動";
+
+  if (!grammar) {
+    alert("請先輸入要教學的語法點！");
+    return;
+  }
+
+  const prompt = `你是一位專業的華語文教師、語法分析者與教學簡報設計師。請依照以下資料，設計一份適合華語學習者的語法教學簡報。
+
+【課程基本資料】
+課程名稱：${lesson}
+學生程度：${level}
+學生背景：${students}
+教學語法點：${grammar}
+語法結構或規則：${structure}
+教材例句：
+${examples}
+
+【簡報需求】
+預計頁數：${pages}
+簡報風格：${style}
+希望加入的練習活動：${activities}
+
+【語法教學內容】
+1. 清楚說明語法點的意思與溝通功能。
+2. 呈現語法結構，並用簡單方式解釋組成。
+3. 提供符合學生程度的例句及情境。
+4. 比較正確與錯誤的使用方式，分析常見偏誤。
+5. 說明使用限制，以及容易混淆的相近句型（若適用）。
+6. 設計由淺入深的練習，例如選擇、填空、句型替換、排序與造句。
+7. 安排生活情境中的口說任務，讓學生實際運用語法。
+
+【教學編排原則】
+1. 使用繁體中文。
+2. 先呈現情境，再引導學生理解語法規則。
+3. 解說必須符合指定的學生程度。
+4. 例句自然、正確且貼近日常生活。
+5. 不要把尚未確認的語法規則當成事實。
+6. 若教材例句與一般語法說明有差異，請標示並提醒教師確認。
+7. 最後安排統整與學習檢核。
+
+【輸出格式】
+請逐頁列出：
+- 頁面標題
+- 簡報呈現文字
+- 教師講解重點
+- 學生互動或練習方式
+- 圖片或視覺設計建議
+
+請確保內容具有實際教學價值，而不只是語法知識的羅列。`;
+
+  document.getElementById("output").value = prompt;
+  document.getElementById("message").textContent = "提示詞已產生！請檢查內容後複製。";
+}
+
+async function copyPrompt() {
+  const output = document.getElementById("output");
+  if (!output.value.trim()) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent = "已成功複製！";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent = "已複製提示詞！";
+  }
+}
+
+function clearForm() {
+  document.getElementById("grammar").value = "";
+  document.getElementById("structure").value = "";
+  document.getElementById("examples").value = "";
+  document.getElementById("students").value = "";
+  document.getElementById("activities").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("message").textContent = "";
+}
+</script>
+
+</body>
+</html>
