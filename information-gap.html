@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 資訊差工作單生成器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#263445;font-family:"Noto Sans TC",Arial,sans-serif}
+header{background:#344d63;color:white;text-align:center;padding:34px 18px}
+header h1{margin:0 0 10px;font-size:27px}
+header p{margin:0;color:#e2eaf0;line-height:1.6}
+main{max-width:950px;margin:25px auto;padding:0 16px}
+.panel{background:white;padding:22px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:19px;color:#344d63;margin:0 0 16px}
+label{display:block;font-weight:bold;font-size:14px;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:8px;font-size:15px}
+textarea{min-height:90px;resize:vertical;line-height:1.6}
+button{border:0;border-radius:8px;padding:11px 16px;background:#496b87;color:white;font-size:14px;cursor:pointer;margin:5px 5px 5px 0}
+button:hover{background:#304c65}
+.secondary{background:#718393}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.result{display:none}
+.sheet{border:1px solid #dce3e9;border-radius:10px;padding:17px;margin:14px 0;line-height:1.8}
+.sheet h3{color:#344d63;border-bottom:2px solid #dce3e9;padding-bottom:8px}
+.tag{display:inline-block;background:#e9f0f5;color:#3b617d;padding:3px 10px;border-radius:20px;font-size:12px}
+.sheet table{width:100%;border-collapse:collapse;margin:12px 0}
+.sheet th,.sheet td{border:1px solid #bbc8d3;padding:9px;text-align:left}
+.sheet th{background:#edf2f6}
+.note{font-size:13px;color:#758392;line-height:1.7}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header h1{font-size:22px}}
+@media print{
+body{background:white}
+header,.input-panel,.actions,footer{display:none!important}
+main{max-width:none;margin:0;padding:0}
+.panel{box-shadow:none;padding:0}
+.result{display:block!important}
+.sheet{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🗣️ Information Gap 資訊差工作單生成器</h1>
+<p>透過資訊交換與互動提問，設計華語溝通任務</p>
+</header>
+
+<main>
+<section class="panel input-panel">
+<h2>📝 活動基本設定</h2>
+
+<label>課程／單元名稱</label>
+<input id="lesson" value="當代中文課程 第一冊 第十課：台灣的水果很好吃（對話二）">
+
+<div class="grid">
+<div>
+<label>學生程度</label>
+<select id="level">
+<option>初級</option>
+<option>入門</option>
+<option>中級</option>
+<option>高級</option>
+</select>
+</div>
+<div>
+<label>活動主題</label>
+<input id="topic" value="台灣水果與價格">
+</div>
+</div>
+
+<label>教學目標</label>
+<textarea id="goal">學生能詢問水果名稱、價格及產地，並透過問答取得缺少的資訊。</textarea>
+
+<label>使用句型／語法</label>
+<textarea id="patterns">這是什麼水果？這個多少錢？這個水果是哪裡來的？一斤多少錢？</textarea>
+
+<label>活動資料（請輸入你希望學生交換的資訊）</label>
+<textarea id="data">蘋果：價格 80 元，產地日本
+芒果：價格 120 元，產地台灣
+香蕉：價格 50 元，產地台灣
+葡萄：價格 150 元，產地美國
+鳳梨：價格 60 元，產地台灣</textarea>
+
+<label>活動情境</label>
+<textarea id="scene">兩位學生扮演水果市場的顧客與店員，需要透過詢問和回答，完成一張水果資訊表。</textarea>
+
+<label>活動時間</label>
+<select id="duration">
+<option>5 分鐘</option>
+<option selected>10 分鐘</option>
+<option>15 分鐘</option>
+<option>20 分鐘</option>
+</select>
+
+<label>其他需求</label>
+<textarea id="extra" placeholder="例如：加入圖片提示、降低生詞難度、增加延伸問答……"></textarea>
+
+<button onclick="generate()">✨ 生成資訊差工作單</button>
+<button class="secondary" onclick="clearAll()">清空內容</button>
+<p class="note">提示：請提供實際課文或教材資料，避免自行填入與課文不符的內容。此工具會將你輸入的資料拆分為 A、B 兩份資訊。</p>
+</section>
+
+<section class="panel result" id="result">
+<h2>📄 生成結果</h2>
+<div class="actions">
+<button onclick="window.print()">🖨️ 列印／另存 PDF</button>
+<button class="secondary" onclick="copyResult()">📋 複製全部文字</button>
+</div>
+<div id="sheets"></div>
+</section>
+</main>
+
+<footer style="text-align:center;color:#85919c;padding:22px;font-size:13px">華語教學備課工作站｜Information Gap 工作單生成器</footer>
+
+<script>
+let generatedText="";
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function generate(){
+const lesson=document.getElementById("lesson").value.trim();
+const level=document.getElementById("level").value;
+const topic=document.getElementById("topic").value.trim();
+const goal=document.getElementById("goal").value.trim();
+const patterns=document.getElementById("patterns").value.trim();
+const data=document.getElementById("data").value.trim();
+const scene=document.getElementById("scene").value.trim();
+const duration=document.getElementById("duration").value;
+const extra=document.getElementById("extra").value.trim();
+
+if(!lesson||!topic||!data){
+alert("請至少填寫課程名稱、活動主題及活動資料！");
+return;
+}
+
+const rows=data.split("\n").map(line=>line.trim()).filter(Boolean);
+if(rows.length<2){
+alert("請至少輸入兩筆活動資料，才能進行資訊拆分！");
+return;
+}
+
+const parsed=rows.map((line,i)=>{
+const parts=line.split(/[：:]/);
+return {name:parts[0].trim(),info:parts.slice(1).join("：").trim(),raw:line};
+});
+
+const aRows=parsed.map((item,i)=>`
+<tr><td>${i+1}</td><td>${esc(item.name)}</td><td>________________</td><td>${i%2===0?"________________":"已提供"}</td></tr>
+`).join("");
+
+const bRows=parsed.map((item,i)=>`
+<tr><td>${i+1}</td><td>${esc(item.name)}</td><td>${i%2===0?"已提供":"________________"}</td><td>________________</td></tr>
+`).join("");
+
+const answerRows=parsed.map((item,i)=>`
+<tr><td>${i+1}</td><td>${esc(item.name)}</td><td>${esc(item.info||"請補充")}</td></tr>
+`).join("");
+
+const output=`
+<div class="sheet">
+<span class="tag">活動設計</span>
+<h3>教師活動說明</h3>
+<p><b>課程：</b>${esc(lesson)}</p>
+<p><b>程度：</b>${esc(level)}　<b>主題：</b>${esc(topic)}</p>
+<p><b>教學目標：</b>${esc(goal)}</p>
+<p><b>使用句型：</b>${esc(patterns)}</p>
+<p><b>情境：</b>${esc(scene)}</p>
+<p><b>活動時間：</b>${esc(duration)}</p>
+<p><b>進行方式：</b>教師將學生分成 A、B 兩組。兩位學生各自閱讀自己的工作單，不能直接交換工作單，必須透過口頭提問與回答補齊缺少的資訊。完成後兩人一起核對答案。</p>
+<p><b>其他需求：</b>${esc(extra||"無")}</p>
+</div>
+
+<div class="sheet">
+<span class="tag">Student A</span>
+<h3>學生 A 工作單｜請詢問同學</h3>
+<p><b>任務：</b>你有部分水果資訊，請詢問同學，完成空格。不要直接看同學的工作單。</p>
+<p><b>可以使用的句型：</b>${esc(patterns)}</p>
+<table>
+<tr><th>編號</th><th>水果名稱</th><th>價格</th><th>產地／其他資訊</th></tr>
+${aRows}
+</table>
+<p>完成後，請和同學一起確認所有資訊。</p>
+</div>
+
+<div class="sheet">
+<span class="tag">Student B</span>
+<h3>學生 B 工作單｜請回答與詢問</h3>
+<p><b>任務：</b>你有部分水果資訊，請回答同學的問題，也要主動詢問缺少的資訊。</p>
+<p><b>可以使用的句型：</b>${esc(patterns)}</p>
+<table>
+<tr><th>編號</th><th>水果名稱</th><th>價格</th><th>產地／其他資訊</th></tr>
+${bRows}
+</table>
+<p>完成後，請和同學一起確認所有資訊。</p>
+</div>
+
+<div class="sheet">
+<span class="tag">Teacher Only</span>
+<h3>教師參考答案</h3>
+<p>以下依照教師輸入的原始資料整理，供課堂核對使用。</p>
+<table>
+<tr><th>編號</th><th>項目</th><th>完整資訊</th></tr>
+${answerRows}
+</table>
+<p class="note">注意：目前工具依照每行冒號後的文字整理資料。若需要分別設定價格、產地等欄位，請在輸入時以清楚一致的方式填寫，並於課前檢查 A、B 工作單與答案。</p>
+</div>
+`;
+
+document.getElementById("sheets").innerHTML=output;
+document.getElementById("result").style.display="block";
+
+generatedText=`教師活動說明\n課程：${lesson}\n程度：${level}\n主題：${topic}\n教學目標：${goal}\n使用句型：${patterns}\n情境：${scene}\n時間：${duration}\n\n學生 A 工作單\n${parsed.map((x,i)=>`${i+1}. ${x.name}｜價格：________｜產地／其他資訊：________`).join("\n")}\n\n學生 B 工作單\n${parsed.map((x,i)=>`${i+1}. ${x.name}｜價格：________｜產地／其他資訊：________`).join("\n")}\n\n教師原始答案\n${rows.join("\n")}`;
+document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+function copyResult(){
+if(!generatedText){alert("請先生成工作單！");return;}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(generatedText).then(()=>alert("已複製工作單文字！")).catch(()=>fallbackCopy());
+}else{fallbackCopy();}
+}
+
+function fallbackCopy(){
+const box=document.createElement("textarea");
+box.value=generatedText;
+document.body.appendChild(box);
+box.select();
+document.execCommand("copy");
+box.remove();
+alert("已複製工作單文字！");
+}
+
+function clearAll(){
+if(confirm("確定要清空所有欄位嗎？")){
+document.querySelectorAll(".input-panel input,.input-panel textarea").forEach(x=>x.value="");
+document.getElementById("result").style.display="none";
+generatedText="";
+}
+}
+</script>
+</body>
+</html>
