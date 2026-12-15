@@ -8,13 +8,13 @@
   
     /* ===== 背景漂浮 Emoji ===== */
 
-    .emoji-float-layer {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
-    }
+   .emoji-float-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
 
     .floating-emoji {
       position: absolute;
@@ -100,10 +100,10 @@
       }
     }
 
-    header, main, footer {
-      position: relative;
-      z-index: 1;
-    }
+  header, main, footer {
+  position: relative;
+  z-index: 1;
+}
 
     @media (prefers-reduced-motion: reduce) {
       .floating-emoji {
